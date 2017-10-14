@@ -2,7 +2,7 @@ Most services delivered over the internet try to require some authentication: a 
 
 ## Public Key Encryption
 
-So, some joker invented Public Key Encryption, whose idea is: build a pair (Pub,Priv) and a pair of general-purpose operations Enc(pub,msg) and Dec(priv,cyphr), hopefully such that Dec(Priv,Enc(Pub,msg)) = msg, but such that Pub says Very Little about Priv and, even knowing Pub, Enc(Pub,msg) says very little about either Pub or msg.
+So, some joker invented Public Key Encryption, whose idea is: build a pair (Pub,Priv) and a pair of general-purpose operations Enc and Dec, with encodinng msg written Enc(msg,pub) and Dec(cyphr,priv), hopefully such that Dec(Priv,Enc(Pub,msg)) = msg, but such that Pub says Very Little about Priv and, even knowing Pub, Enc(Pub,msg) says very little about either Priv or msg.
 
 Even Better PKE happens when Enc and Dec are Inverse Bijections: because then the Private Individual can "decrypt" an already-plaintext message (which, hopefully still tells us Very Little about the Private Key) and Anyone Else can, "encrypt" the decrypted message to recover that plaintext, which serves as Authentication that the message indeed came from said Private Individual.
 
@@ -14,7 +14,7 @@ RSA is the particular version of the above Encryption scheme in which G is [Z/(P
 
 #### Limits of RSA
 
-Leaving aside the roughness of (P-1)/2 and (Q-1)/2, it should be possible to choose most of the bits of a semiprime (PQ) at random. There are, nonetheless, important limits on the strength of RSA: Primarily, it is obvious that the size of the smaller prime factor, say P, is the most obscurantism available; it has been since discovered that, since division runs reasonable-quickly (you can do fft convolution to help, too) knowing only the leading half of the bits of P, figuring out the rest, Just From Knowing P | PQ, is Relatively Easy.  Presumably, the remainders of dividing (PQ) by (P + e) tell us a surprising amount about -√P < e < √P?  So, the Entropy of a key with P ~ 2^(2^k) is actually at most 2^(k-1) bits.
+Leaving aside the roughness of (P-1)/2 and (Q-1)/2, it should be possible to choose most of the bits of a semiprime (PQ) at random. There are, nonetheless, important limits on the strength of RSA: Primarily, it is obvious that the size of the smaller prime factor, say P, is the most obscurantism available; it has been since discovered that, since division runs reasonable-quickly (you can do fft convolution to help, too) If one knows only the leading half of the bits of P, then figuring out the rest, Just From Knowing P | PQ, is Relatively Easy.  Presumably, the remainders of dividing (PQ) by (P + e) tell us a surprising amount about -√P < e < √P?  So, the Entropy of a key with P ~ 2^(2^k) is actually at most 2^(k-1) bits.
 
 It is also Very Desirable to seek P and Q such that (P-1)/2 and (Q-1)/2 are both [Rough](https://en.wikipedia.org/wiki/Rough_number), since hunting for small cycles in the multiplicative monoid Z/PQ is a good way to attack both the factors P and Q, and to degrade the quality of authentication. E.g., you might challenge the private-key-holder to prove who he is by precrypting a small-cycle generator of order k, which you can then translate into (a % k); or try forging private-key-authentications.
 
@@ -23,12 +23,15 @@ It is also Very Desirable to seek P and Q such that (P-1)/2 and (Q-1)/2 are both
 
 DH is, roughly, an application of PKE, in which a message x is sent from one private individual to a second in the form 
 > ` Enc(Dec(msg, priv1),pub2) `
+
 so that the transmitted message Just Looks Like any PKEd message to the second individual, and the second individual can presumably Verify that the msg originates form the first.
 
 Now, it may happen that Secondo *wants to talk privately* with Primo, but *maybe doesen't trust him*, (e.g., what if msg contains sneaky insinuations?).  So Instead of (e.g.) using msg directly as a shared secret between the two of them, Secondo replies with
 > ` Enc(Dec(Dec(msg,priv1),priv2),pub1) `
+
 and then both will know (and no-one else will)
 > ` SharedSecret : Dec(Dec(msg,priv1),priv2)) `
+
 and then it isn't even necessary that `msg` ever itself have been a secret!
 
 ## The Physical Security of PKE schemes
